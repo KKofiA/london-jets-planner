@@ -16,7 +16,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: fixed left rail on desktop, scrolling tab strip on phone; summary band above detail in every view. */
+/* Layout: sticky top bar with a scrolling tab strip; summary band above detail in every view. */
 :root{
   --ink:#0A1A2F;          /* arena night navy */
   --surface:#F4F6F9;      /* cool paper */
@@ -49,49 +49,57 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- shell ---------- */
-.shell{display:grid;grid-template-columns:232px 1fr;min-height:100%}
-.rail{background:var(--rail);color:var(--rail-fg);display:flex;flex-direction:column;
-  padding-block:20px 16px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:16px;
-  position:sticky;top:env(safe-area-inset-top,0px);height:100vh;overflow-y:auto}
-.crest{display:flex;align-items:center;gap:10px;margin-bottom:22px;
-  background:none;border:0;padding:0;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit}
-.crest .puck{transition:filter .15s ease, transform .15s ease}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+  z-index:45;background:var(--ink)}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--ink);
+  border-bottom:1px solid rgba(255,255,255,.09)}
+.topinner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:20px;
+  padding-block:9px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.crest{display:flex;align-items:center;gap:9px;background:none;border:0;padding:0;cursor:pointer;
+  color:inherit;font:inherit;flex:none}
+.crest .puck{width:32px;height:32px;border-radius:9px;background:var(--accent);
+  display:grid;place-items:center;flex:none;transition:filter .15s ease, transform .15s ease}
+.crest .puck svg{width:19px;height:19px;display:block}
+.crest strong{display:block;font-family:var(--display);font-size:14px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--rail-active);font-weight:500;line-height:1.15}
+.crest small{display:block;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--rail-fg);opacity:.8}
 .crest:hover .puck{filter:brightness(1.1);transform:translateY(-1px)}
 .crest:hover strong{color:#fff}
 .crest:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
-.crest .puck{width:36px;height:36px;border-radius:10px;background:var(--accent);
-  display:grid;place-items:center;flex:none}
-.crest .puck svg{width:21px;height:21px;display:block}
-.crest strong{display:block;font-family:var(--display);font-size:16px;letter-spacing:.09em;
-  text-transform:uppercase;color:var(--rail-active);font-weight:500}
-.crest small{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--rail-fg);opacity:.8}
-.rail nav{display:flex;flex-direction:column;gap:2px}
-.rail nav button{display:flex;align-items:center;gap:10px;background:none;border:0;text-align:left;
-  color:var(--rail-fg);padding:9px 11px;border-radius:7px;cursor:pointer;font-size:13.5px;font-weight:500;width:100%}
-.rail nav button:hover{background:rgba(255,255,255,.07);color:var(--rail-active)}
-.rail nav button[aria-current="page"]{background:var(--accent);color:#fff}
-.rail nav button .n{font-family:var(--mono);font-size:10.5px;opacity:.65;width:14px}
-.rail nav button[aria-current="page"] .n{opacity:.9}
-.railfoot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);
-  font-size:11px;line-height:1.5;color:var(--rail-fg);opacity:.75}
-.themebtn{margin-top:10px;background:rgba(255,255,255,.08);border:0;color:var(--rail-active);
-  border-radius:6px;padding:6px 10px;font-size:11.5px;cursor:pointer;width:100%}
 
-main{min-width:0;padding-block:26px 56px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1080px;margin:0 auto}
-@media (max-width:899px){
-  .shell{grid-template-columns:1fr}
-  .rail{position:static;height:auto;flex-direction:column;padding-block:14px}
-  .crest{margin-bottom:12px}
-  .rail nav{flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none;padding-bottom:2px}
-  .rail nav::-webkit-scrollbar{display:none}
-  .rail nav button{width:auto;white-space:nowrap;padding:7px 12px}
-  .rail nav button .n{display:none}
-  .railfoot{display:none}
-  .themebtn{position:absolute;top:16px;right:16px;width:auto}
+.topbar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav button{display:flex;align-items:center;gap:7px;background:none;border:0;
+  color:var(--rail-fg);padding:8px 12px;border-radius:7px;cursor:pointer;font-size:13.5px;
+  font-weight:500;white-space:nowrap}
+.topbar nav button:hover:not([disabled]){background:rgba(255,255,255,.08);color:var(--rail-active)}
+.topbar nav button[aria-current="page"]{background:var(--accent);color:#fff}
+.topbar nav button .n{font-family:var(--mono);font-size:10px;opacity:.6}
+.topbar nav button[aria-current="page"] .n{opacity:.9}
+.topbar nav button[disabled]{opacity:.38;cursor:not-allowed}
+
+main{padding-block:26px 0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+
+.sitefoot{margin-top:46px;padding-block:20px 30px;border-top:1px solid var(--line);text-align:center}
+.creditbtn{background:none;border:0;color:var(--muted);font-size:11px;letter-spacing:.09em;
+  text-transform:uppercase;font-weight:600;cursor:pointer;padding:7px 12px;border-radius:7px;
+  transition:color .15s ease, background .15s ease}
+.creditbtn:hover{color:var(--accent);background:var(--panel-2)}
+
+@media (max-width:760px){
+  .topinner{gap:12px;padding-block:8px}
+  .crest small{display:none}
+  .crest strong{font-size:13px}
+  .topbar nav button{padding:7px 10px;font-size:13px}
+  .topbar nav button .n{display:none}
 }
+@media (max-width:460px){ .crest strong{display:none} }
 
 /* ---------- type ---------- */
 .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);font-weight:600}
@@ -325,8 +333,6 @@ svg{max-width:100%}
 .gatecard .fields{grid-template-columns:1fr;margin:20px 0 6px;text-align:left}
 .gatecard label.fld input,.gatecard label.fld select{font-family:var(--body)}
 .gatecard button.pri{width:100%;margin-top:14px}
-.rail nav button[disabled]{opacity:.38;cursor:not-allowed}
-.rail nav button[disabled]:hover{background:none;color:var(--rail-fg)}
 .lockpill{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;margin-left:auto;opacity:.7}
 .whobar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
   background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:9px 14px;
@@ -335,12 +341,146 @@ svg{max-width:100%}
 .closing h2{color:#fff}.closing p{color:#B9CAE0;font-size:13.5px;margin:7px 0 0;max-width:62ch}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:13px}
 .dl dt{color:var(--muted)}
-.dl dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.dl dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;
+  white-space:nowrap}
+
+/* charts take the width their card gives them rather than sitting in a
+   fixed box with the rest of the card empty beside it */
+#pareto svg,#timeline svg,#fanchart svg,#c-chart svg{width:100%;height:auto;max-width:1000px}
+#t-overview .card>div[style*="overflow-x"]>svg{width:100%;height:auto;max-width:620px}
+
+/* the two halves of the picture sit side by side where there is room, so
+   pointing at a group and seeing it in the chart is one movement */
+.pairup{display:grid;gap:18px 22px;align-items:start;margin-top:22px}
+@media (min-width:1060px){.pairup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pairup .subhead{min-height:3.2em}
+@media (max-width:1059px){.pairup .subhead{min-height:0}}
+/* on a phone the group label sits above its own bar rather than squeezing it */
+@media (max-width:480px){
+  .segrow .bar{grid-template-columns:1fr auto;grid-template-areas:"p v" "t t";row-gap:5px}
+  .segrow .bar>div:first-child{grid-area:p}
+  .segrow .bar .t{grid-area:t}
+  .segrow .bar .v{grid-area:v}
+}
+
+/* ============================= motion ============================= */
+/* Presentation only. Nothing here is the only way to read a value, and the
+   reduced-motion rule near the top of this sheet switches all of it off. */
+@keyframes ljrise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:none}}
+@keyframes ljrowin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes ljpopin{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:scale(1)}}
+@keyframes ljdotin{from{opacity:0;transform:scale(.3)}to{opacity:var(--o,.8);transform:scale(1)}}
+@keyframes ljbarin{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ljsheen{from{transform:translateX(-150%)}to{transform:translateX(265%)}}
+@keyframes ljflash{from{background:var(--accent-soft);color:var(--accent)}to{background:transparent}}
+@keyframes ljjet{0%{transform:translate(0,0) rotate(0)}40%{transform:translate(1px,-4px) rotate(9deg)}
+  100%{transform:translate(0,0) rotate(0)}}
+@keyframes ljtoastin{from{opacity:0;transform:translate(-50%,16px) scale(.96)}
+  to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes ljglow{0%{box-shadow:0 0 0 0 rgba(226,86,15,.38)}100%{box-shadow:0 0 0 14px rgba(226,86,15,0)}}
+
+/* a view arrives as a unit, its blocks a beat behind it */
+.vin>*{animation:ljrise .42s cubic-bezier(.22,.72,.28,1) both}
+.vin>*:nth-child(2){animation-delay:.05s}
+.vin>*:nth-child(3){animation-delay:.10s}
+.vin>*:nth-child(4){animation-delay:.14s}
+.vin>*:nth-child(5){animation-delay:.18s}
+.vin>*:nth-child(6){animation-delay:.21s}
+.vin>*:nth-child(n+7){animation-delay:.24s}
+
+/* the active tab marker slides between tabs instead of jumping */
+.topbar nav{position:relative}
+.navpill{position:absolute;top:0;left:0;height:100%;width:0;border-radius:7px;background:var(--accent);
+  pointer-events:none;z-index:0;opacity:0;box-shadow:0 2px 10px rgba(226,86,15,.35)}
+.navpill.on{opacity:1}
+.navpill.ready{transition:transform .36s cubic-bezier(.32,.84,.28,1),
+  width .36s cubic-bezier(.32,.84,.28,1),opacity .2s ease}
+.topbar nav button{position:relative;z-index:1;transition:color .18s ease,opacity .18s ease}
+.topbar nav button[aria-current="page"]{background:transparent}
+.topbar nav button[aria-current="page"]:hover{background:transparent}
+.crest:hover .puck svg{animation:ljjet .62s ease-out}
+
+/* buttons answer the pointer */
+button.pri{position:relative;overflow:hidden;
+  transition:transform .14s ease,filter .16s ease,box-shadow .22s ease}
+button.pri:hover:not([disabled]){transform:translateY(-1px);box-shadow:0 7px 18px rgba(226,86,15,.3)}
+button.pri:active:not([disabled]){transform:translateY(0) scale(.985)}
+button.pri::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);
+  transform:translateX(-150%)}
+button.pri:hover:not([disabled])::after{animation:ljsheen .75s ease-out}
+button.act,label.act,a.act{transition:transform .14s ease,border-color .16s ease,
+  color .16s ease,box-shadow .18s ease}
+button.act:hover:not([disabled]),label.act:hover,a.act:hover{transform:translateY(-1px);
+  box-shadow:0 5px 13px rgba(10,26,47,.1)}
+button.act:active:not([disabled]),label.act:active{transform:translateY(0)}
+
+/* cards and tiles lift a little under the pointer */
+.card{transition:border-color .18s ease,box-shadow .18s ease}
+.card:hover{border-color:#C7D3E0;box-shadow:0 2px 5px rgba(10,26,47,.06),0 10px 24px rgba(10,26,47,.09)}
+.feat,.howrow{transition:transform .2s cubic-bezier(.2,.72,.3,1),box-shadow .2s ease,border-color .2s ease}
+.feat:hover,.howrow:hover{transform:translateY(-3px);border-color:#C2CFDE;
+  box-shadow:0 3px 6px rgba(10,26,47,.06),0 14px 30px rgba(10,26,47,.1)}
+.feat .ic,.howrow .b{transition:transform .25s cubic-bezier(.2,.72,.3,1),background .2s ease}
+.feat:hover .ic{transform:translateY(-2px) scale(1.07);background:var(--accent-soft)}
+.howrow:hover .b{transform:scale(1.09);background:var(--accent)}
+.kpi.tappable:active,#t-overview .kpi.tappable:active{transform:translateY(-1px) scale(.99)}
+
+/* tables: rows deal in a stack, the hovered one picks up an accent edge */
+tbody tr{transition:background .13s ease}
+tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+#rows.anim tr{animation:ljrowin .34s cubic-bezier(.2,.72,.3,1) both}
+
+/* the RFM grid builds itself cell by cell, then answers the pointer */
+.heat .cell{transition:transform .14s ease,box-shadow .14s ease}
+.heat .cell:hover{transform:scale(1.07);box-shadow:0 5px 14px rgba(10,26,47,.18);z-index:2}
+.heat.anim .cell{animation:ljpopin .34s cubic-bezier(.2,.8,.3,1) both}
+
+/* bars grow out of the axis; scatter dots arrive in a wave */
+.anim-bars .bar .t i{animation:ljbarin .8s cubic-bezier(.2,.78,.28,1)}
+#rinkdots circle{opacity:var(--o,.8)}
+#rinkdots.focus circle{opacity:.07}
+#rinkdots.focus circle.lit{opacity:1}
+#rinkdots.anim circle{transform-box:fill-box;transform-origin:50% 50%;
+  animation:ljdotin .45s cubic-bezier(.2,.8,.3,1) both}
+
+.toast{animation:ljtoastin .3s cubic-bezier(.2,.8,.3,1)}
+.flash{animation:ljflash .9s ease-out}
+.pulse{animation:ljglow 1.1s ease-out}
+@keyframes ljsheet{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+.sheetin{animation:ljsheet .34s cubic-bezier(.2,.8,.3,1)}
+
+/* how far down the page you are */
+.scrollmeter{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.scrollmeter i{display:block;height:100%;width:0;border-radius:0 2px 2px 0;
+  background:linear-gradient(90deg,var(--accent),#F4913C);box-shadow:0 0 9px rgba(226,86,15,.55)}
+
+/* a quiet nudge to keep reading, which fades out as the page moves */
+@keyframes ljnudge{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+/* fixed to the viewport, but still a child of the stage so it inherits --veil */
+.herocue{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  margin-left:-14px;width:28px;height:28px;z-index:30;
+  color:var(--muted);opacity:calc(1 - var(--veil,0));pointer-events:none}
+.herocue svg{width:28px;height:28px;display:block;animation:ljnudge 1.9s ease-in-out infinite}
+
+/* blocks below the fold arrive as you reach them */
+.rv{opacity:0;transform:translateY(20px);
+  transition:opacity .55s cubic-bezier(.22,.72,.28,1),transform .55s cubic-bezier(.22,.72,.28,1)}
+.rv.seen{opacity:1;transform:none}
+.rv.now{opacity:1;transform:none;transition:none}
+
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none}
+  .navpill{transition:none}
+}
+@media (hover:none){
+  .feat:hover,.howrow:hover,.card:hover,.heat .cell:hover{transform:none;box-shadow:var(--shadow)}
+}
 </style>
 </head>
 <body>
-<div class="shell">
-  <aside class="rail">
+<header class="topbar">
+  <div class="topinner">
     <button class="crest" type="button" data-go="home" aria-label="Back to home">
       <span class="puck">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -359,13 +499,11 @@ svg{max-width:100%}
       <button data-tab="campaign" data-lock><span class="n">06</span>Campaign</button>
       <button data-tab="pilot" data-lock><span class="n">07</span>Controlled pilot</button>
     </nav>
-    <div class="railfoot">
-      BANA 620 &middot; Group 3<br>Capstone Phase III prototype<br>
-      <span id="whoami">Not signed in</span>
-    </div>
-  </aside>
+  </div>
+  <div class="scrollmeter" aria-hidden="true"><i></i></div>
+</header>
 
-  <main>
+<main>
   <div class="wrap">
 
   <!-- ============ HOME ============ -->
@@ -388,6 +526,8 @@ svg{max-width:100%}
           <p class="small muted" style="margin-top:16px">Made for ticket sales and marketing. You don&rsquo;t need to
             know any statistics to use it.</p>
         </div></div>
+        <div class="herocue" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor"
+          stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></div>
       </div>
     </div>
 
@@ -408,24 +548,9 @@ svg{max-width:100%}
             <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
         </div>
         <h3>Most buyers don&rsquo;t come back</h3>
-        <p>Of the people who bought in 1998, 84.8% bought again the next year. By 2001 only half were left.
-          Getting someone who already likes the Jets to come back costs far less than finding somebody new.</p>
-        <svg viewBox="0 -7 230 69" width="230" height="69" style="margin-top:10px" role="img"
-             aria-label="Retention of the 1998 cohort falling from 100 percent to 51.8 percent by 2001">
-          <polyline points="14,8 80,18 146,37 212,50" fill="none" stroke="#E2560F" stroke-width="2"/>
-          <g fill="#E2560F">
-            <circle cx="14" cy="8" r="3"/><circle cx="80" cy="18" r="3"/>
-            <circle cx="146" cy="37" r="3"/><circle cx="212" cy="50" r="3"/>
-          </g>
-          <g font-size="9" font-family="var(--mono)" fill="#5B6B80" text-anchor="middle">
-            <text x="14" y="61">1998</text><text x="80" y="61">1999</text>
-            <text x="146" y="61">2000</text><text x="212" y="61">2001</text>
-          </g>
-          <g font-size="9" font-family="var(--mono)" fill="#101C2B" text-anchor="middle">
-            <text x="14" y="4">100%</text><text x="80" y="13">84.8%</text>
-            <text x="146" y="32">65.2%</text><text x="212" y="45">51.8%</text>
-          </g>
-        </svg>
+        <p id="ret-note">Every year a chunk of the list stops buying and never says so. Getting someone who
+          already likes the team to come back costs far less than finding somebody new.</p>
+        <div id="ret-chart"></div>
       </div>
       <div class="feat">
         <div class="ic">
@@ -502,7 +627,7 @@ svg{max-width:100%}
   <!-- ============ GET STARTED ============ -->
   <section id="t-start" hidden>
     <div class="eyebrow">Step one</div>
-    <h1 id="s-greet">Let’s get your data in.</h1>
+    <h1 id="s-greet">Let&rsquo;s get your data in.</h1>
     <p class="lede">Nothing works until there is a customer list loaded. Use your own, or have a go with the
       London Jets file first and see how everything behaves.</p>
 
@@ -555,19 +680,21 @@ svg{max-width:100%}
 
     <div class="grid g4" id="kpis"></div>
 
-    <div class="note warn small" style="margin-top:14px">
-      The Phase 2 appendix records 64 customers at R = F = M = 5. The case scoring rules give
-      <strong class="num">86</strong>. Worth correcting before the next submission.
+    <div class="note warn small" style="margin-top:14px" id="caseflag" hidden></div>
+
+    <div class="pairup">
+    <div>
+    <h2 class="sechead" style="margin-top:0">Who your customers are</h2>
+    <p class="subhead">Four groups based on buying behaviour. Business sits on top of the others rather than being
+      a fifth group &mdash; a business customer is also in one of the four. Point at a group to pick those
+      customers out of the chart.</p>
+    <div class="card">
+      <div class="bars" id="segbars"><div class="skel">Loading case data&hellip;</div></div>
+    </div>
     </div>
 
-    <div class="card" style="margin-top:16px">
-      <h2>Who your customers are</h2>
-      <p class="small muted" style="margin:4px 0 14px">Four groups based on buying behaviour. Business sits on top
-        of the others rather than being a fifth group &mdash; a business customer is also in one of the four.</p>
-      <div class="bars" id="segbars"><div class="skel">Loading case data…</div></div>
-    </div>
-
-    <h2 class="sechead" style="margin-top:28px">Your customer base at a glance</h2>
+    <div>
+    <h2 class="sechead" style="margin-top:0">Your customer base at a glance</h2>
     <p class="subhead">Each dot is one customer. The further right they sit the more recently they bought, and
       the higher up the more often. Bigger dots spent more. The crowd in the top right is paying the bills.</p>
     <div class="card">
@@ -602,6 +729,8 @@ svg{max-width:100%}
         <span><i style="background:#A8B6C7"></i>Nurture</span>
         <span id="rinknote"></span>
       </div>
+    </div>
+    </div>
     </div>
 
     <div class="grid g2" style="margin-top:16px">
@@ -703,13 +832,13 @@ svg{max-width:100%}
         <label class="fld">Min M<select id="f-m"></select></label>
         <label class="fld">Customer ID<input id="f-id" placeholder="e.g. 2271" inputmode="numeric"></label>
       </div>
-      <p class="small muted num" id="count" style="margin:0 0 10px">—</p>
+      <p class="small muted num" id="count" style="margin:0 0 10px">&mdash;</p>
       <div class="tablewrap">
         <table><thead><tr>
           <th>Customer ID</th><th class="n">Last purchase</th><th class="n">Games</th>
           <th class="n">Seats</th><th class="n">Total sales</th><th class="n">R</th><th class="n">F</th>
           <th class="n">M</th><th>Group</th><th>Type</th>
-        </tr></thead><tbody id="rows"><tr><td colspan="10"><div class="skel">Loading…</div></td></tr></tbody></table>
+        </tr></thead><tbody id="rows"><tr><td colspan="10"><div class="skel">Loading&hellip;</div></td></tr></tbody></table>
       </div>
       <div class="row" style="margin-top:11px">
         <button class="act" id="pg-prev">Previous</button>
@@ -732,8 +861,7 @@ svg{max-width:100%}
         <span class="small muted" id="heatnote"></span>
       </div>
       <div style="overflow-x:auto;margin-top:14px"><div class="heat" id="heat"></div></div>
-      <p class="small muted" style="margin:12px 0 0">Darker cells hold more customers. The grid totals 3,000 and every
-        Recency column totals 600, which is the check that the banding was applied correctly.</p>
+      <p class="small muted" style="margin:12px 0 0" id="heatcheck"></p>
     </div>
 
     <div class="card">
@@ -829,7 +957,7 @@ svg{max-width:100%}
       </div>
       <div class="row" style="margin-top:14px">
         <button class="pri" id="p-split">Assign the groups</button>
-        <button class="act" id="p-export">Export both lists</button>
+        <button class="act" id="p-export">Download both lists as Excel</button>
       </div>
       <div id="p-out" style="margin-top:14px"></div>
     </div>
@@ -850,9 +978,53 @@ svg{max-width:100%}
     </div>
   </section>
 
+  <!-- ============ CREDITS ============ -->
+  <section id="t-credits" hidden>
+    <div class="eyebrow">BANA 620 &middot; Capstone Phase III</div>
+    <h1>Built by Group 3.</h1>
+    <p class="lede">A working prototype for the London Jets case, made for BANA 620 at the University of Delaware.</p>
+
+    <div class="grid g2">
+      <div class="card">
+        <h2>The team</h2>
+        <p class="small muted" style="margin:5px 0 12px">Listed alphabetically by last name.</p>
+        <ul class="small" style="list-style:none;padding:0;margin:0;display:grid;gap:9px">
+          <li><strong>Ciro Adams</strong></li>
+          <li><strong>Kelvin Agyei</strong></li>
+          <li><strong>Sophia Hatton</strong></li>
+          <li><strong>Abby Langle</strong></li>
+          <li><strong>Devan Patel</strong></li>
+          <li><strong>Tara Reilly</strong></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>The assignment</h2>
+        <p class="small" style="margin:5px 0 10px">Phase III of the capstone asked each group to build an actual
+          product rather than describe one.</p>
+        <p class="small muted" style="margin:0">The case is <em>The London Jets</em>, Ivey Publishing 9B02A022.
+          The scoring rules come from Appendix A of that case, and the figures in this tool were checked against
+          the Excel model we submitted for it.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How we used AI</h2>
+      <p class="small" style="margin:6px 0 10px">We used Claude and ChatGPT to build this tool. The code, the
+        charts and the written copy were produced with those tools working to our direction.</p>
+      <p class="small" style="margin:0">We set the requirements and decided what the product needed to do. We
+        chose the scoring method and took it from Appendix A of the case. We checked the output: the RFM codes
+        this tool produces agree with our verified Excel workbook for all 3,000 customers, and the RFM table
+        matches cell for cell.</p>
+      <p class="small muted" style="margin:12px 0 0" id="credits-session"></p>
+    </div>
+  </section>
+
+    <footer class="sitefoot">
+      <button class="creditbtn" type="button" data-go="credits">Built by Group 3</button>
+    </footer>
   </div>
-  </main>
-</div>
+</main>
 
 <div id="loader" hidden role="status" aria-live="polite">
   <div class="loadinner">
@@ -868,7 +1040,7 @@ svg{max-width:100%}
       </div></div>
     </div>
     <div class="loadbar"><i></i></div>
-    <p class="loadstep" id="loadstep">Reading the file…</p>
+    <p class="loadstep" id="loadstep">Reading the file&hellip;</p>
   </div>
 </div>
 
@@ -963,7 +1135,7 @@ function splitPilot(ids, sharePct, seed){
   return { campaign: a.slice(0, cut), comparison: a.slice(cut) };
 }
 
-/* Normal CDF, Abramowitz & Stegun 26.2.17 — accurate to ~7.5e-8. */
+/* Normal CDF, Abramowitz & Stegun 26.2.17, accurate to ~7.5e-8. */
 function normCdf(z){
   const s = z < 0 ? -1 : 1, x = Math.abs(z) / Math.SQRT2;
   const t = 1 / (1 + 0.3275911 * x);
@@ -1108,9 +1280,10 @@ async function loadCaseData(){
 
 /* The planner stays locked until there are customers in it. */
 function unlock(){
-  $$('.rail nav button[data-lock]').forEach(b => { b.disabled = DATA.length === 0; });
+  $$('.topbar nav button[data-lock]').forEach(b => { b.disabled = DATA.length === 0; });
   const who_ = who ? `${who.name} \u00B7 ${who.dept}` : 'Not signed in';
-  $('#whoami').textContent = who_;
+  const sess = $('#credits-session');
+  if (sess) sess.textContent = who ? `Signed in as ${who_}.` : '';
   if (DATA.length){
     $('#o-who').textContent = `Signed in as ${who_}`;
     $('#o-src').textContent = source;
@@ -1197,6 +1370,16 @@ function renderEngineNote(){
     `The two engines give an identical RFM code for <strong class="num">${pct}%</strong> of customers.
      At R = F = M = 5 the course rules find <strong class="num">${cChamp}</strong> and the quintile ranks find
      <strong class="num">${qChamp}</strong>. Use the course rules whenever the figures have to match the Excel model.`;
+
+  /* The Phase 2 correction only means anything against the case file itself.
+     On an uploaded file there is no appendix to compare with, so it goes. */
+  const flag = $('#caseflag');
+  const onCase = /^London Jets sample/.test(source);
+  flag.hidden = !onCase;
+  if (onCase) flag.innerHTML =
+    `The Phase 2 appendix records <strong class="num">64</strong> customers at R = F = M = 5.
+     The case scoring rules give <strong class="num">${cChamp}</strong>. Worth correcting before
+     the next submission.`;
 }
 
 /* Open the customer list already filtered to whatever was clicked. */
@@ -1231,7 +1414,7 @@ function renderTable(){
   const pages = Math.max(1, Math.ceil(rows.length / PER));
   page = Math.min(page, pages - 1);
   const slice = rows.slice(page * PER, page * PER + PER);
-  $('#count').textContent = `${num(rows.length)} of ${num(DATA.length)} customers · ${money(rows.reduce((a, r) => a + r.sales, 0))} in recorded sales`;
+  $('#count').textContent = `${num(rows.length)} of ${num(DATA.length)} customers \u00B7 ${money(rows.reduce((a, r) => a + r.sales, 0))} in recorded sales`;
   $('#pginfo').textContent = `Page ${page + 1} of ${pages}`;
   $('#pg-prev').disabled = page === 0;
   $('#pg-next').disabled = page >= pages - 1;
@@ -1280,12 +1463,20 @@ function renderHeat(){
   html += `<div class="tot">${DATA.length}</div>`;
   $('#heat').innerHTML = html;
   $('#heatnote').textContent = engine === 'excel' ? 'Course rules' : 'Quintile ranks';
+  /* The column check is the proof the banding ran correctly: the five recency
+     bands split the file into fifths, so they match unless the row count does
+     not divide by five. Both the totals and the wording come from the file. */
+  const lo = Math.min(...colTot), hi = Math.max(...colTot);
+  $('#heatcheck').textContent = `Darker cells hold more customers. The grid totals `
+    + `${num(DATA.length)} and every Recency column totals `
+    + (lo === hi ? `${num(lo)}` : `between ${num(lo)} and ${num(hi)}`)
+    + `, which is the check that the banding was applied correctly.`;
   $$('#heat .cell').forEach(b => b.onclick = () => {
     const { f, m, r } = b.dataset;
     $('#f-seg').value = 'All groups'; $('#f-type').value = 'All types'; $('#f-fan').value = 'Any';
     $('#f-r').value = r; $('#f-f').value = f; $('#f-m').value = m; $('#f-id').value = '';
     page = 0; renderTable(); tab('customers');
-    toast(`Filtered to R ≥ ${r}, F ≥ ${f}, M ≥ ${m}`);
+    toast(`Filtered to R \u2265 ${r}, F \u2265 ${f}, M \u2265 ${m}`);
   });
 }
 
@@ -1304,8 +1495,8 @@ function renderBuilder(){
   $('#buildstats').innerHTML = [
     [num(g.length), 'Customers'],
     [(g.length / DATA.length * 100).toFixed(1) + '%', 'Of the file'],
-    [g.length ? money2(sales / g.length) : '—', 'Average sales each'],
-    [g.length ? num(games / g.length, 2) : '—', 'Average games each']
+    [g.length ? money2(sales / g.length) : '\u2014', 'Average sales each'],
+    [g.length ? num(games / g.length, 2) : '\u2014', 'Average games each']
   ].map(([v, k]) => `<div class="kpi"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');
   $('#b-send').disabled = g.length === 0;
 }
@@ -1337,7 +1528,7 @@ function renderCampaign(){
   const good = p.net >= 0;
   $('#c-results').innerHTML = `
     <div class="grid g3" style="margin-bottom:14px">
-      <div class="kpi lead"><div class="v">${p.roi === null ? '—' : (p.roi * 100).toFixed(1) + '%'}</div><div class="k">Return on investment</div></div>
+      <div class="kpi lead"><div class="v">${p.roi === null ? '\u2014' : (p.roi * 100).toFixed(1) + '%'}</div><div class="k">Return on investment</div></div>
       <div class="kpi"><div class="v" style="color:${good ? 'var(--good)' : 'var(--bad)'}">${money(p.net)}</div><div class="k">Net benefit after cost</div></div>
       <div class="kpi"><div class="v">${num(p.incrementalTickets, 0)}</div><div class="k">Extra tickets over baseline</div></div>
     </div>
@@ -1361,12 +1552,12 @@ function renderCampaign(){
   const deckTickets = x.cost / Math.max(0.01, p.unitCampaign);
   $('#c-break').innerHTML = `
     <dl class="dl">
-      <dt>Purchase rate needed to break even</dt><dd>${be === null ? '—' : be.toFixed(2) + '%'}</dd>
+      <dt>Purchase rate needed to break even</dt><dd>${be === null ? '\u2014' : be.toFixed(2) + '%'}</dd>
       <dt>Rate assumed above</dt><dd>${x.response.toFixed(2)}%</dd>
-      <dt>Margin of safety</dt><dd>${be === null ? '—' : (x.response - be).toFixed(2) + ' pts'}</dd>
+      <dt>Margin of safety</dt><dd>${be === null ? '\u2014' : (x.response - be).toFixed(2) + ' pts'}</dd>
       <dt>Tickets to cover cost, ignoring baseline</dt><dd>${num(Math.ceil(deckTickets))}</dd>
     </dl>
-    <p class="small muted" style="margin:11px 0 0">The last line is the deck's simple calculation: cost divided by
+    <p class="small muted" style="margin:11px 0 0">The last line is the simple version: cost divided by
       contribution per ticket. It is optimistic because it ignores the customers who would have bought at full price.</p>`;
 
   renderRoiChart(x, be);
@@ -1487,6 +1678,81 @@ function renderResults(){
 }
 
 /* ---------- export ---------- */
+/* The pilot assignment list as a real .xlsx. Sheet one is the list ticket
+   sales work from; sheet two records how the split was made so a reviewer can
+   reproduce it. Only customer IDs leave, same as every other export here.
+   If the spreadsheet library did not load, the copyable CSV stands in. */
+function exportPilotWorkbook(){
+  /* A plain number matches against ticket sales' own system; anything with a
+     leading zero stays text so the zero survives. */
+  const asId = v => /^(0|[1-9]\d*)$/.test(String(v)) ? Number(v) : String(v);
+  const list = [['CustomerID', 'Group']];
+  lastSplit.campaign.forEach(id => list.push([asId(id), 'Campaign']));
+  lastSplit.comparison.forEach(id => list.push([asId(id), 'Comparison']));
+  const slug = String(lastSplit.group).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const name = `LondonJets_Pilot_${slug}_seed${lastSplit.seed}.xlsx`;
+
+  if (typeof XLSX === 'undefined'){
+    showExport('Pilot assignment list', toCsv(list),
+      `${lastSplit.group}, ${lastSplit.share}% to the campaign group, seed ${lastSplit.seed}. `
+      + 'The Excel writer did not load, so here is the same list as text.');
+    return;
+  }
+
+  const byId = new Map(DATA.map(r => [r.id, r]));
+  const avg = ids => ids.reduce((a, id) => a + (byId.has(id) ? byId.get(id).sales : 0), 0)
+    / Math.max(1, ids.length);
+  const aC = avg(lastSplit.campaign), aK = avg(lastSplit.comparison);
+  const money0 = '$#,##0.00';
+
+  const setup = [
+    ['London Jets — controlled pilot'],
+    [],
+    ['Prepared by', who ? `${who.name} (${who.dept})` : 'Not recorded'],
+    ['Prepared on', new Date().toLocaleDateString('en-US',
+      { year: 'numeric', month: 'long', day: 'numeric' })],
+    ['Customer file', source || 'Not recorded'],
+    [],
+    ['Group targeted', lastSplit.group],
+    ['Share to the campaign group', lastSplit.share / 100, '0%'],
+    ['Random seed', lastSplit.seed, '0'],
+    [],
+    ['Campaign group', lastSplit.campaign.length, '#,##0'],
+    ['Comparison group', lastSplit.comparison.length, '#,##0'],
+    ['Historic sales each, campaign', aC, money0],
+    ['Historic sales each, comparison', aK, money0],
+    ['Difference between the groups', aK ? Math.abs(aC - aK) / aK : 0, '0.0%'],
+    [],
+    ['The seed reproduces this exact split, so a reviewer can confirm that nobody was assigned by hand.'],
+    ['No names or contact details are in this file. Ticket sales match the IDs on their end.'],
+    ['Send the offer to the campaign group only. The comparison group gets whatever they would normally get.']
+  ];
+
+  const wsList = XLSX.utils.aoa_to_sheet(list);
+  wsList['!cols'] = [{ wch: 14 }, { wch: 14 }];
+  wsList['!autofilter'] = { ref: `A1:B${list.length}` };
+
+  const wsSetup = XLSX.utils.aoa_to_sheet(setup.map(r => r.length ? [r[0], r[1]] : []));
+  wsSetup['!cols'] = [{ wch: 44 }, { wch: 28 }];
+  setup.forEach((r, i) => {
+    if (r.length < 3 || !r[2]) return;
+    const ref = XLSX.utils.encode_cell({ c: 1, r: i });
+    if (wsSetup[ref]) wsSetup[ref].z = r[2];
+  });
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, wsSetup, 'Setup');
+  XLSX.utils.book_append_sheet(wb, wsList, 'Assignments');
+  try {
+    XLSX.writeFile(wb, name);
+    toast(`${name} downloaded`);
+  } catch (err){
+    showExport('Pilot assignment list', toCsv(list),
+      `${lastSplit.group}, ${lastSplit.share}% to the campaign group, seed ${lastSplit.seed}. `
+      + 'The download was blocked, so here is the same list as text.');
+  }
+}
+
 function toCsv(rows){
   return rows.map(r => r.map(c => {
     const s = String(c ?? '');
@@ -1495,7 +1761,7 @@ function toCsv(rows){
 }
 function showExport(title, text, note){
   const el = document.createElement('div');
-  el.className = 'card';
+  el.className = 'card sheetin';
   el.style.cssText = 'position:fixed;inset:auto 16px calc(16px + env(safe-area-inset-bottom,0px)) 16px;max-width:620px;margin:0 auto;z-index:60;max-height:70vh;display:flex;flex-direction:column';
   el.innerHTML = `<div class="row" style="justify-content:space-between"><h2>${esc(title)}</h2>
       <button class="act" data-x>Close</button></div>
@@ -1517,10 +1783,10 @@ function tab(name){
   const gated = ['overview','patterns','customers','rfm','campaign','pilot'];
   if (gated.includes(name) && !DATA.length) name = who ? 'start' : 'signin';
   if (name === 'start' && !who) name = 'signin';
-  ['home','signin','start','overview','patterns','customers','rfm','campaign','pilot'].forEach(t => {
+  ['home','signin','start','overview','patterns','customers','rfm','campaign','pilot','credits'].forEach(t => {
     $('#t-' + t).hidden = t !== name;
   });
-  $$('.rail nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === name ? 'page' : 'false'));
+  $$('.topbar nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === name ? 'page' : 'false'));
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -1536,16 +1802,59 @@ function renderRink(){
     const rad = 2.2 + (r.m - 3) * 0.8;
     const op = r.seg === 'Nurture' ? 0.5 : 0.82;
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}"
-      fill="${colour[r.seg]}" opacity="${op}"><title>Customer ${esc(r.id)} \u2014 ${r.seg}
+      fill="${colour[r.seg]}" style="--o:${op}" data-seg="${esc(r.seg)}" data-biz="${r.biz ? 1 : 0}"
+      ><title>Customer ${esc(r.id)} \u2014 ${r.seg}
 R ${r.r} \u00B7 F ${r.f} \u00B7 M ${r.m}
 ${r.games} game${r.games === 1 ? '' : 's'} \u00B7 ${money(r.sales)} total</title></circle>`;
   }).join('');
   const note = document.getElementById('rinknote');
-  if (note) note.textContent = `each dot is one of ${num(shown.length)} sampled customers · bigger dots spent more`;
+  if (note) note.textContent = `each dot is one of ${num(shown.length)} sampled customers \u00B7 bigger dots spent more`;
+}
+
+/* How much of the loaded file was still buying in each year, counting anyone
+   whose last purchase fell in that year or later. It is the only retention
+   figure the file supports: a row records the last purchase, not every one. */
+function renderRetention(){
+  const note = $('#ret-note'), host = $('#ret-chart');
+  if (!note || !host) return;
+  const plain = `Every year a chunk of the list stops buying and never says so. Getting someone who
+    already likes the team to come back costs far less than finding somebody new.`;
+  const blank = () => { host.innerHTML = ''; note.textContent = plain.replace(/\s+/g, ' '); };
+  const years = DATA.filter(r => r.year > 0).map(r => r.year);
+  if (years.length < 20){ blank(); return; }
+  const first = Math.min(...years), last = Math.max(...years);
+  const span = [];
+  for (let y = Math.max(first, last - 5); y <= last; y++){
+    span.push({ y, share: years.filter(v => v >= y).length / years.length });
+  }
+  if (span.length < 2){ blank(); return; }
+  const pct = v => (v * 100).toFixed(1) + '%';
+  note.innerHTML = `Of the customers in this file, <strong class="num">${pct(span[1].share)}</strong>
+    were still buying in ${span[1].y}. By ${last} that was
+    <strong class="num">${pct(span[span.length - 1].share)}</strong>. Getting someone who already likes
+    the team to come back costs far less than finding somebody new.`;
+
+  const lo = span[span.length - 1].share;
+  const x = i => 8 + i * (210 / (span.length - 1));
+  const y = s => lo < 1 ? 8 + (1 - s) / (1 - lo) * 42 : 8;
+  const pts = span.map((d, i) => `${x(i).toFixed(0)},${y(d.share).toFixed(0)}`).join(' ');
+  // end labels hug the edge so they stay inside the box
+  const anchor = i => i === 0 ? 'start' : (i === span.length - 1 ? 'end' : 'middle');
+  host.innerHTML = `<svg viewBox="0 -7 230 69" width="230" height="69" style="margin-top:10px" role="img"
+      aria-label="Share of the file still buying, from ${pct(span[0].share)} in ${span[0].y} to ${pct(lo)} in ${last}">
+    <polyline points="${pts}" fill="none" stroke="#E2560F" stroke-width="2"/>
+    <g fill="#E2560F">${span.map((d, i) =>
+      `<circle cx="${x(i).toFixed(0)}" cy="${y(d.share).toFixed(0)}" r="3"/>`).join('')}</g>
+    <g font-size="9" font-family="var(--mono)" fill="#5B6B80">${span.map((d, i) =>
+      `<text x="${x(i).toFixed(0)}" y="61" text-anchor="${anchor(i)}">${d.y}</text>`).join('')}</g>
+    <g font-size="9" font-family="var(--mono)" fill="#101C2B">${span.map((d, i) =>
+      `<text x="${x(i).toFixed(0)}" y="${(y(d.share) - 7).toFixed(0)}"
+        text-anchor="${anchor(i)}">${pct(d.share)}</text>`).join('')}</g>
+  </svg>`;
 }
 
 function renderAll(){
-    renderRink(); renderKpis(); renderSegBars(); wireSegRows(); renderEngineNote();
+    renderRink(); renderKpis(); renderSegBars(); wireSegRows(); renderEngineNote(); renderRetention();
   renderPareto(); renderTimeline(); renderDemo(); renderFanCheck();
   renderTable(); renderHeat(); renderBuilder(); renderCampaign();
 }
@@ -1790,13 +2099,16 @@ function renderFanCheck(){
   });
   host.addEventListener('pointerleave', () => { fread.textContent = ''; });
   const beaten = levels.filter(x => mean(x.f) < mean(x.o)).length;
+  const ahead = headlineFan > headlineRest;
   $('#fan-note').innerHTML =
     `Fan club members average <strong class="num">${money(headlineFan)}</strong> against
-     <strong class="num">${money(headlineRest)}</strong> for everyone else, which looks decisive. But members also
-     attend more games, so the fair comparison holds games attended steady.`;
+     <strong class="num">${money(headlineRest)}</strong> for everyone else${ahead
+       ? ', which looks decisive' : ', so the headline already runs the other way'}. But members also
+     attend a different number of games, so the fair comparison holds games attended steady.`;
   const good = beaten < levels.length / 2;
   $('#fan-verdict').innerHTML = `<div class="note ${good ? 'ok' : 'warn'} small">
-    <strong>${beaten} of the ${levels.length} comparisons go against the fan club.</strong>
+    <strong>${beaten} of the ${levels.length} comparison${levels.length === 1 ? '' : 's'}
+    go${beaten === 1 ? 'es' : ''} against the fan club.</strong>
     ${good
       ? 'Members mostly outspend comparable non-members, so the membership itself looks like it adds something.'
       : 'At the same number of games, members spend about the same as everyone else or less. The headline gap comes '
@@ -1841,6 +2153,246 @@ function withLoader(label, work){
     .then(finish, err => { finish(); throw err; });
 }
 
+/* ============================= motion ============================= */
+/* A thin layer over the renderers above. It never changes a number or a
+   state; it only decides how a number that already exists arrives on screen.
+   Anyone who has asked their system for less movement gets none of it. */
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Replays a one-shot animation class on a container, then takes it off again
+   so the ordinary hover rules get the element back. */
+function replay(el, cls, ms){
+  if (!el || calm()) return;
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  clearTimeout(el._replay);
+  el._replay = setTimeout(() => el.classList.remove(cls), ms);
+}
+
+/* Stagger: hands each child its own start time, capped so a long list never
+   crawls. */
+function stagger(els, step, cap){
+  els.forEach((el, i) => { el.style.animationDelay = Math.min(i * step, cap) + 'ms'; });
+  return Math.min((els.length - 1) * step, cap);
+}
+
+/* Counts a figure up to the value it already holds. Reads the text back out
+   of the element, so currency, percentages and decimals all survive. */
+function countUp(el, dur = 950){
+  const txt = el.textContent;
+  const m = txt.match(/-?[\d,]+(?:\.\d+)?/);
+  if (!m) return;
+  const raw = m[0], target = parseFloat(raw.replace(/,/g, ''));
+  if (!isFinite(target)) return;
+  const dec = (raw.split('.')[1] || '').length;
+  const pre = txt.slice(0, m.index), post = txt.slice(m.index + raw.length);
+  const t0 = performance.now();
+  const frame = now => {
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = pre + (target * e).toLocaleString('en-US',
+      { minimumFractionDigits: dec, maximumFractionDigits: dec }) + post;
+    if (p < 1) requestAnimationFrame(frame); else el.textContent = txt;
+  };
+  requestAnimationFrame(frame);
+}
+
+/* The sliding marker under the top bar. */
+let navpill = null;
+function moveNavPill(){
+  const nav = document.querySelector('.topbar nav');
+  if (!nav) return;
+  if (!navpill){
+    navpill = document.createElement('span');
+    navpill.className = 'navpill';
+    nav.insertBefore(navpill, nav.firstChild);
+  }
+  const on = nav.querySelector('button[aria-current="page"]');
+  if (!on){ navpill.classList.remove('on'); return; }
+  navpill.style.width = on.offsetWidth + 'px';
+  navpill.style.transform = `translateX(${on.offsetLeft}px)`;
+  navpill.classList.add('on');
+  requestAnimationFrame(() => navpill.classList.add('ready'));
+  if (on.offsetLeft + on.offsetWidth > nav.scrollLeft + nav.clientWidth
+      || on.offsetLeft < nav.scrollLeft){
+    on.scrollIntoView({ behavior: calm() ? 'instant' : 'smooth', block: 'nearest', inline: 'nearest' });
+  }
+}
+addEventListener('resize', moveNavPill);
+
+/* Blocks further down a long page arrive as you reach them. Anything already
+   on screen when it is first seen skips the entrance, so nothing fades in
+   twice. */
+let revealer = null;
+function watchReveals(root){
+  if (calm() || !('IntersectionObserver' in window)) return;
+  revealer = revealer || new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('seen');
+      revealer.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  root.querySelectorAll('.feat,.howrow,.closing,.sechead').forEach(el => {
+    if (el.classList.contains('seen') || el.classList.contains('now')) return;
+    el.classList.add('rv');
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight * 0.92) el.classList.add('now');
+    else revealer.observe(el);
+  });
+}
+
+/* ---- the renderers above, wrapped ---- */
+const _renderKpis = renderKpis;
+renderKpis = function(){
+  _renderKpis();
+  if (calm()) return;
+  $$('#kpis .kpi .v').forEach((el, i) => setTimeout(() => countUp(el), 90 + i * 55));
+};
+
+const _renderSegBars = renderSegBars;
+renderSegBars = function(){
+  _renderSegBars();
+  replay($('#segbars'), 'anim-bars', 900);
+  if (!calm()) $$('#segbars .bar .v').forEach((el, i) => setTimeout(() => countUp(el, 800), 120 + i * 60));
+};
+
+/* A thin line under the top bar showing how far down the page you are. */
+function scrollMeter(){
+  const bar = document.querySelector('.scrollmeter i');
+  if (!bar) return;
+  let queued = false;
+  const paint = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 40 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0).toFixed(2) + '%';
+    queued = false;
+  };
+  addEventListener('scroll', () => { if (!queued){ queued = true; requestAnimationFrame(paint); } },
+    { passive: true });
+  addEventListener('resize', paint);
+  paint();
+  return paint;
+}
+
+const _renderHeat = renderHeat;
+renderHeat = function(){
+  _renderHeat();
+  const grid = $('#heat');
+  if (!grid || calm()) return;
+  const last = stagger(Array.from(grid.querySelectorAll('.cell')), 14, 420);
+  replay(grid, 'anim', last + 400);
+};
+
+const _renderTable = renderTable;
+renderTable = function(){
+  _renderTable();
+  const body = $('#rows');
+  if (!body || calm()) return;
+  const last = stagger(Array.from(body.children), 16, 300);
+  replay(body, 'anim', last + 380);
+};
+
+const _renderRink = renderRink;
+renderRink = function(){
+  _renderRink();
+  const g = document.getElementById('rinkdots');
+  if (!g || calm()) return;
+  const last = stagger(Array.from(g.children), 1.3, 620);
+  replay(g, 'anim', last + 500);
+};
+
+/* Hovering a group on the dashboard lights up the same people in the scatter
+   plot beside it, so the bar and the cloud of dots are visibly the same
+   customers. The counts on the row say it in words either way. */
+const _wireSegRows = wireSegRows;
+wireSegRows = function(){
+  _wireSegRows();
+  const g = document.getElementById('rinkdots');
+  if (!g) return;
+  const clear = () => {
+    g.classList.remove('focus');
+    g.querySelectorAll('circle.lit').forEach(c => c.classList.remove('lit'));
+  };
+  const light = name => {
+    if (calm()) return;
+    clear();
+    const hit = name === 'Business customers'
+      ? c => c.dataset.biz === '1'
+      : c => c.dataset.seg === name;
+    let any = 0;
+    g.querySelectorAll('circle').forEach(c => { if (hit(c)){ c.classList.add('lit'); any++; } });
+    if (any) g.classList.add('focus');
+  };
+  $$('#segbars .segrow').forEach(row => {
+    row.addEventListener('mouseenter', () => light(row.dataset.seg));
+    row.addEventListener('focus', () => light(row.dataset.seg));
+    row.addEventListener('mouseleave', clear);
+    row.addEventListener('blur', clear);
+  });
+};
+
+/* The campaign screen recalculates on every keystroke, so counting up would
+   fight the typing. The figures that actually moved flash instead. */
+const _renderCampaign = renderCampaign;
+let campSnap = [];
+renderCampaign = function(){
+  const read = () => $$('#c-results .kpi .v, #c-results .dl dd, #c-break .dl dd')
+    .map(e => e.textContent.trim());
+  const before = read();
+  _renderCampaign();
+  if (calm() || !before.length) { campSnap = read(); return; }
+  $$('#c-results .kpi .v, #c-results .dl dd, #c-break .dl dd').forEach((el, i) => {
+    if (before[i] !== undefined && before[i] !== el.textContent.trim()) el.classList.add('flash');
+  });
+  campSnap = read();
+};
+
+const _tab = tab;
+tab = function(name){
+  _tab(name);
+  moveNavPill();
+  dispatchEvent(new Event('ljview'));
+  const shown = ['home','signin','start','overview','patterns','customers','rfm','campaign','pilot','credits']
+    .map(t => $('#t-' + t)).find(s => !s.hidden);
+  if (!shown || calm()) return;
+  replay(shown, 'vin', 800);
+  watchReveals(shown);
+  // a view plays its own entrance each time you land on it, so anything that
+  // rendered behind the loading screen is still seen arriving
+  if (shown.id === 't-overview' && DATA.length){
+    $$('#kpis .kpi .v').forEach((el, i) => setTimeout(() => countUp(el), 160 + i * 55));
+    replay($('#segbars'), 'anim-bars', 900);
+    const g = document.getElementById('rinkdots');
+    if (g && g.children.length) replay(g, 'anim', stagger(Array.from(g.children), 1.3, 620) + 500);
+  }
+  if (shown.id === 't-rfm' && DATA.length){
+    const grid = $('#heat');
+    if (grid) replay(grid, 'anim', stagger(Array.from(grid.querySelectorAll('.cell')), 14, 420) + 400);
+  }
+  if (shown.id === 't-customers' && DATA.length){
+    const body = $('#rows');
+    if (body) replay(body, 'anim', stagger(Array.from(body.children), 16, 300) + 380);
+  }
+};
+
+/* ---- demo helpers ---- */
+/* Left and right walk the tabs, so the product can be shown from the keyboard
+   without reaching for the pointer. Typing in a field is left alone. */
+addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  if (t && (t.closest('input,select,textarea') || t.isContentEditable)) return;
+  const open = $$('.topbar nav button').filter(b => !b.disabled);
+  const here = open.findIndex(b => b.getAttribute('aria-current') === 'page');
+  if (here < 0) return;
+  const next = open[here + (e.key === 'ArrowRight' ? 1 : -1)];
+  if (!next) return;
+  e.preventDefault();
+  tab(next.dataset.tab);
+});
+
 /* ============================= wiring ============================= */
 (function init(){
   // score selects
@@ -1851,7 +2403,7 @@ function withLoader(label, work){
   const fill = (sel, val) => { $(sel).innerHTML = [1,2,3,4,5].map(v => `<option value="${v}">${v}</option>`).join(''); $(sel).value = val; };
   fill('#b-rlo', 4); fill('#b-rhi', 5); fill('#b-flo', 4); fill('#b-fhi', 5); fill('#b-mlo', 3); fill('#b-mhi', 5);
 
-  $$('.rail nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+  $$('.topbar nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
   $$('[data-go]').forEach(b => b.onclick = () => tab(b.dataset.go));
   (function heroVeil(){
     const stage = document.querySelector('.herostage');
@@ -2066,7 +2618,7 @@ function withLoader(label, work){
   $('#c-brief').onclick = () => {
     const x = scenarioInputs(), p = planScenario(x), be = breakEvenRate(x), t = $('#c-target').value;
     showExport('Campaign brief', [
-      'LONDON JETS — CAMPAIGN BRIEF', '',
+      'LONDON JETS \u2014 CAMPAIGN BRIEF', '',
       'Target group: ' + t,
       'Proposed offer: ' + OFFERS[t],
       'Customers contacted: ' + num(x.audience), '',
@@ -2092,16 +2644,19 @@ function withLoader(label, work){
   $('#p-split').onclick = renderSplit;
   $('#p-export').onclick = () => {
     if (!lastSplit){ toast('Assign the groups first'); return; }
-    const rows = [['CustomerID','PilotGroup']];
-    lastSplit.campaign.forEach(id => rows.push([id, 'Campaign']));
-    lastSplit.comparison.forEach(id => rows.push([id, 'Comparison']));
-    showExport('Pilot assignment list', toCsv(rows),
-      `${lastSplit.group}, ${lastSplit.share}% to the campaign group, seed ${lastSplit.seed}.`);
+    exportPilotWorkbook();
   };
   ['#r-n1','#r-x1','#r-n2','#r-x2','#r-alpha'].forEach(s => { $(s).oninput = renderResults; $(s).onchange = renderResults; });
 
   renderResults();
   unlock();
+
+  // the top bar marker, once at load and again after the webfonts settle
+  moveNavPill();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveNavPill);
+  watchReveals($('#t-home'));
+  const repaintMeter = scrollMeter();
+  if (repaintMeter) addEventListener('ljview', repaintMeter);
 })();
 </script>
 </body>
